@@ -1,0 +1,21 @@
+{
+  "name": "ticket-booking-system",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "db:generate": "turbo db:generate",
+    "db:push": "turbo db:push"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.34.10",
+  "devDependencies": {
+    "turbo": "^2.11.14",
+    "typescript": "^7.0.2"
+  }
+}

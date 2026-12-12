@@ -1,0 +1,95 @@
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+.npm/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+.nuxt/
+.output/
+.turbo/
+.cache/
+.vite/
+
+# TypeScript
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Environment files in monorepo packages
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+
+# NestJS
+.nest/
+
+# Prisma generated files
+src/generated/prisma/
+generated/prisma/
+**/generated/prisma/
+
+# Uploads and storage
+uploads/
+storage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Testing and coverage
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+jest-coverage/
+
+# Temporary files
+.temp/
+.tmp/
+temp/
+tmp/
+*.tmp
+
+# Process files
+pids/
+*.pid
+*.pid.lock
+*.seed
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json

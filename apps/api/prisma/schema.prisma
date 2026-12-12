@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EventStatus {
+  draft
+  ongoing
+  completed
+  archived
+}
+
+enum Currency {
+  NPR
+  USD
+  INR
+  EUR
+  GBP
+}
+
+model Events {
+  id          String      @id @default(uuid())
+  code        String      @unique
+  title       String
+  description String?
+  eventDate   DateTime    @db.Timestamptz(3)
+  venue       String      @default("To be announced")
+  currency    Currency    @default(USD)
+  status      EventStatus @default(draft)
+
+  ticketPricing TicketPricing[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([eventDate])
+  @@index([status])
+  @@map("events")
+}
+
+model TicketCatalogue {
+  id           String @id @default(uuid())
+  title        String
+  abbreviation String @unique
+
+  ticketPricing TicketPricing[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ticket_catalogue")
+}
+
+model TicketPricing {
+  id          String  @id @default(uuid())
+  eventId     String
+  catalogueId String
+  amount      Decimal @db.Decimal(10, 2)
+
+  event     Events          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  catalogue TicketCatalogue @relation(fields: [catalogueId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId, catalogueId])
+  @@index([eventId])
+  @@index([catalogueId])
+  @@map("ticket_pricing")
+}
