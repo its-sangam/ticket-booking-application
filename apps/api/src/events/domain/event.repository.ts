@@ -2,8 +2,16 @@ import type { EventStatus, TicketedEvent } from './event';
 
 export const EVENT_REPOSITORY = Symbol('EVENT_REPOSITORY');
 
+export interface EventFilter {
+  status?: EventStatus;
+  code?: string;
+  venue?: string;
+  dateFrom?: Date;
+  dateTo?: Date;
+}
+
 export interface EventRepository {
-  save(event: TicketedEvent): Promise<void>;
-  findById(id: string): Promise<TicketedEvent | null>;
-  findMany(status?: EventStatus): Promise<TicketedEvent[]>;
+  checkCatalogue(tier:string):Promise<boolean>;
+  findById(id: string, filter?: EventFilter): Promise<TicketedEvent | null>;
+  findMany(filter?: EventFilter): Promise<TicketedEvent[]>;
 }

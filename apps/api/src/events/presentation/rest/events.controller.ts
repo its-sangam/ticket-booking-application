@@ -1,82 +1,58 @@
-// events/presentation/rest/events.controller.ts
+import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import {
-  // Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  // Patch,
-  // Post,
-  // Put,
-  Query,
-} from '@nestjs/common';
-import {
-  // ApiConflictResponse,
-  // ApiNotFoundResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import {
-  // ChangeEventStatusUseCase,
-  // CreateEventUseCase,
-  ListEventsUseCase,
-  // SetTicketPricesUseCase,
-} from '@/events/application/list-events.use-case';
-import type { EventProps } from '../../domain/event';
-import { ListEventsDto } from './event.dto';
 import { GetEventDetailsUseCase } from '@/events/application/get-event-details.use-case';
-
-const toResponse = ({ ticketPrices, ...event }: EventProps) => ({
-  ...event,
-  ticketPrices: ticketPrices.map(({ amountMinor, ...p }) => ({
-    ...p,
-    amount: amountMinor / 100,
-  })),
-});
+import { ListEventsUseCase } from '@/events/application/list-events.use-case';
+import { ListEventsDto, ListPublishedEventsDto } from './event.dto';
+import { EventDetailResponseDto, EventSummaryResponseDto } from './event.response.dto';
+import { EventStatus } from '@/generated/prisma/enums';
 
 @ApiTags('Events')
 @Controller('events')
 export class EventsController {
   constructor(
-    // private readonly createEvent: CreateEventUseCase,
     private readonly getEvent: GetEventDetailsUseCase,
     private readonly listEvents: ListEventsUseCase,
-    // private readonly setPrices: SetTicketPricesUseCase,
-    // private readonly changeStatus: ChangeEventStatusUseCase,
   ) {}
-
-  // @Post()
-  // @ApiOperation({ summary: 'Create a draft event' })
-  // @ApiConflictResponse({ description: 'Event code already exists' })
-  // async create(@Body() dto: CreateEventDto) {
-  //   return toResponse(await this.createEvent.execute({ ...dto, eventDate: new Date(dto.eventDate) }));
-  // }
 
   @Get()
   @ApiOperation({ summary: 'List events' })
-  async list(@Query() query: ListEventsDto) {
-    return (await this.listEvents.execute(query.status)).map(toResponse);
+  @ApiOkResponse({ type: EventSummaryResponseDto, isArray: true })
+  async list(@Query() query: ListEventsDto): Promise<EventSummaryResponseDto[]> {
+    const events = await this.listEvents.execute(query);
+    return events.map((e) => EventSummaryResponseDto.from(e));
+  }
+
+  @Get('published')
+  @ApiOperation({ summary: 'List published events' })
+  @ApiOkResponse({ type: EventSummaryResponseDto, isArray: true })
+  async listPublishedEvents(
+    @Query() query: ListPublishedEventsDto,
+  ): Promise<EventSummaryResponseDto[]> {
+    const events = await this.listEvents.execute({ ...query, status: 'ongoing' });
+    return events.map((e) => EventSummaryResponseDto.from(e));
+  }
+
+  @Get('published/:id')
+  @ApiOperation({ summary: 'Get published event details' })
+  @ApiOkResponse({ type: EventDetailResponseDto })
+  @ApiNotFoundResponse({ description: 'Event not found' })
+  async getPublishedEventDetails(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<EventDetailResponseDto> {
+    const event = await this.getEvent.execute(id, { status: EventStatus.ongoing });
+    return EventDetailResponseDto.from(event);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get an event' })
-  async get(@Param('id', ParseUUIDPipe) id: string) {
-    return toResponse(await this.getEvent.execute(id));
+  @ApiOkResponse({ type: EventDetailResponseDto })
+  @ApiNotFoundResponse({ description: 'Event not found' })
+  async get(@Param('id', ParseUUIDPipe) id: string): Promise<EventDetailResponseDto> {
+    return EventDetailResponseDto.from(await this.getEvent.execute(id));
   }
-
-  // @Put(':id/ticket-pricing')
-  // @ApiOperation({ summary: 'Set ticket prices' })
-  // async pricing(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SetTicketPricesDto) {
-  //   const prices = dto.prices.map((p) => ({
-  //     catalogueId: p.catalogueId,
-  //     amountMinor: Math.round(p.amount * 100),
-  //   }));
-  //   return toResponse(await this.setPrices.execute(id, prices));
-  // }
-
-  // @Patch(':id/status')
-  // @ApiOperation({ summary: 'Change event status' })
-  // async status(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ChangeStatusDto) {
-  //   return toResponse(await this.changeStatus.execute(id, dto.status));
-  // }
 }
