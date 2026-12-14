@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import {ListEventsUseCase} from '@/events/application/list-events.use-case';
+import { ListEventsUseCase } from '@/events/application/list-events.use-case';
 import { EVENT_REPOSITORY } from '@/events/domain/event.repository';
 import { PrismaEventRepository } from '@/events/infrastructure/prisma-event.repository';
 import { EventsController } from '@/events/presentation/rest/events.controller';

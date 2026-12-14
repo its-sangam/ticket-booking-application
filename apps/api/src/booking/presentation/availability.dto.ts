@@ -4,10 +4,15 @@ import { IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 
 export class CheckAvailabilityDto {
   @ApiPropertyOptional({ format: 'uuid', description: 'TicketPricing id' })
-  @IsOptional() @IsUUID()
+  @IsOptional()
+  @IsUUID()
   tier?: string;
 
   @ApiPropertyOptional({ default: 1 })
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(10)
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(10)
   pax?: number;
 }

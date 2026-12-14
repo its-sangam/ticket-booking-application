@@ -13,7 +13,7 @@ export type Currency = (typeof CURRENCIES)[number];
 
 export interface TicketPrice {
   id: string;
-  title:string;
+  title: string;
   abbreviation: string;
   amountMinor: number;
   capacity: number;
@@ -97,8 +97,8 @@ export class TicketedEvent {
     this.props.tickets = prices.map((p) => ({
       ...p,
       id:
-        this.props.tickets.find((t) => t.abbreviation === p.abbreviation)
-          ?.id ?? randomUUID(),
+        this.props.tickets.find((t) => t.abbreviation === p.abbreviation)?.id ??
+        randomUUID(),
     }));
   }
 

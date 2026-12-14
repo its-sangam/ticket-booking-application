@@ -17,7 +17,9 @@ end
 `;
 
 // ARGV: now, expiry, id, json, tier, pax, unreserved
-const HOLD = RELEASE + `
+const HOLD =
+  RELEASE +
+  `
 local held = tonumber(redis.call('HGET', KEYS[1], ARGV[5]) or '0')
 if held + tonumber(ARGV[6]) > tonumber(ARGV[7]) then return 0 end
 redis.call('HINCRBY', KEYS[1], ARGV[5], ARGV[6])
@@ -39,7 +41,9 @@ return 1
 
 @Injectable()
 export class RedisSlotsStore implements SlotsStore, OnModuleDestroy {
-  private readonly redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379');
+  private readonly redis = new Redis(
+    process.env.REDIS_URL ?? 'redis://localhost:6379',
+  );
 
   private keys(eventId: string) {
     return ['held', 'expiry', 'holds'].map((n) => `booking:{${eventId}}:${n}`);
@@ -51,13 +55,23 @@ export class RedisSlotsStore implements SlotsStore, OnModuleDestroy {
 
   async heldSeats(eventId: string) {
     const raw = await this.redis.hgetall(this.keys(eventId)[0]);
-    return Object.fromEntries(Object.entries(raw).map(([id, n]) => [id, Number(n)]));
+    return Object.fromEntries(
+      Object.entries(raw).map(([id, n]) => [id, Number(n)]),
+    );
   }
 
   async holdSlot(h: Hold, unreserved: number) {
     const ok = await this.redis.eval(
-      HOLD, 3, ...this.keys(h.eventId),
-      Date.now(), Date.parse(h.expiresAt), h.id, JSON.stringify(h), h.tier, h.pax, unreserved,
+      HOLD,
+      3,
+      ...this.keys(h.eventId),
+      Date.now(),
+      Date.parse(h.expiresAt),
+      h.id,
+      JSON.stringify(h),
+      h.tier,
+      h.pax,
+      unreserved,
     );
     return ok === 1;
   }
@@ -74,7 +88,8 @@ export class RedisSlotsStore implements SlotsStore, OnModuleDestroy {
 
   async claimIdempotencyKey(key: string, requestHash: string) {
     const name = `booking:idem:${key}`;
-    if (await this.redis.set(name, requestHash, 'EX', 86_400, 'NX')) return true;
+    if (await this.redis.set(name, requestHash, 'EX', 86_400, 'NX'))
+      return true;
     return (await this.redis.get(name)) === requestHash;
   }
 

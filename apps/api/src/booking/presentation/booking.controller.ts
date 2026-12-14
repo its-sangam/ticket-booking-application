@@ -1,4 +1,15 @@
-import { BadRequestException, Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Headers,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { isUUID } from 'class-validator';
@@ -27,7 +38,10 @@ export class BookingController {
 
   @Post('booking')
   @UseGuards(ThrottlerGuard)
-  startBooking(@Param('eventId', ParseUUIDPipe) eventId: string, @Body() dto: StartBookingDto) {
+  startBooking(
+    @Param('eventId', ParseUUIDPipe) eventId: string,
+    @Body() dto: StartBookingDto,
+  ) {
     return this.startBookingUseCase.execute(eventId, dto);
   }
 
@@ -39,7 +53,8 @@ export class BookingController {
     @Headers('idempotency-key') key: string,
     @Body() dto: ConfirmBookingDto,
   ) {
-    if (!isUUID(key)) throw new BadRequestException('Idempotency-Key must be a UUID');
+    if (!isUUID(key))
+      throw new BadRequestException('Idempotency-Key must be a UUID');
     return this.confirmBookingUseCase.execute(eventId, key, dto);
   }
 }

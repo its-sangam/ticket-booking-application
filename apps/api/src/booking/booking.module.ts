@@ -14,9 +14,11 @@ import { PaymentModule } from '@/payment/payment.module';
   imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 10 }])],
   controllers: [BookingController],
   providers: [
-    CheckAvailabilityUseCase, StartBookingUseCase, ConfirmBookingUseCase,
+    CheckAvailabilityUseCase,
+    StartBookingUseCase,
+    ConfirmBookingUseCase,
     { provide: BOOKING_REPOSITORY, useClass: PrismaBookingRepository },
-    { provide: SLOT_STORE, useClass: RedisSlotsStore }
+    { provide: SLOT_STORE, useClass: RedisSlotsStore },
   ],
 })
 export class BookingModule {}

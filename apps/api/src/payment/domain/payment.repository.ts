@@ -12,6 +12,6 @@ export interface Payment {
 
 export interface PaymentRepository {
   findByReference(reference: string): Promise<Payment | null>;
-  settle(referenceId: string, paymentStatus:boolean): Promise<boolean>;
+  settle(referenceId: string, paymentStatus: boolean): Promise<boolean>;
   findStaleReferences(before: Date): Promise<string[]>;
 }

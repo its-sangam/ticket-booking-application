@@ -1,16 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsDate,
-  IsIn,
-  IsOptional,
-  IsString
-} from 'class-validator';
+import { IsDate, IsIn, IsOptional, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
 import { EVENT_STATUSES } from '@/events/domain/event';
 import type { EventStatus } from '@/events/domain/event';
 
 export class ListPublishedEventsDto {
-  @ApiPropertyOptional({  })
+  @ApiPropertyOptional({})
   @IsOptional()
   @IsString()
   venue?: string;

@@ -5,12 +5,18 @@ import { PrismaService } from '@/shared/infrastructure/database/prisma.service';
 import { EventStatus, TicketedEvent } from '@/events/domain/event';
 import { EventFilter, EventRepository } from '@/events/domain/event.repository';
 
-type Row = Prisma.EventsGetPayload<{ include: { ticketPricing: { include: { catalogue: { select: { title:true, abbreviation: true } } } } } }>;
+type Row = Prisma.EventsGetPayload<{
+  include: {
+    ticketPricing: {
+      include: { catalogue: { select: { title: true; abbreviation: true } } };
+    };
+  };
+}>;
 
 @Injectable()
 export class PrismaEventRepository implements EventRepository {
-  constructor(private readonly prisma: PrismaService) { }
-  
+  constructor(private readonly prisma: PrismaService) {}
+
   async checkCatalogue(tier: string): Promise<boolean> {
     const catalog = await this.prisma.ticketCatalogue.findUnique({
       where: {
@@ -24,10 +30,13 @@ export class PrismaEventRepository implements EventRepository {
   async findById(id: string, filter?: EventFilter) {
     const row = await this.prisma.events.findFirst({
       where: { ...this.toWhere(filter), id },
-      include: { 
+      include: {
         ticketPricing: {
-          include: { catalogue: { select: { title:true,abbreviation: true } } }
-        } },
+          include: {
+            catalogue: { select: { title: true, abbreviation: true } },
+          },
+        },
+      },
     });
     return row ? this.toDomain(row) : null;
   }
@@ -35,12 +44,17 @@ export class PrismaEventRepository implements EventRepository {
   async findMany(filter?: EventFilter) {
     const rows = await this.prisma.events.findMany({
       where: this.toWhere(filter),
-      include: { ticketPricing: { include: { catalogue: { select: { title:true, abbreviation: true } } } } },
+      include: {
+        ticketPricing: {
+          include: {
+            catalogue: { select: { title: true, abbreviation: true } },
+          },
+        },
+      },
       orderBy: { eventDate: 'asc' },
     });
     return rows.map((r) => this.toDomain(r));
   }
-
 
   private toWhere(filter: EventFilter = {}): Prisma.EventsWhereInput {
     return {

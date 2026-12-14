@@ -12,9 +12,13 @@ export class CheckAvailabilityUseCase {
     @Inject(SLOT_STORE) private readonly slots: SlotsStore,
   ) {}
 
-  async execute(eventId: string, { tier, pax = 1 }: { tier?: string; pax?: number }) {
+  async execute(
+    eventId: string,
+    { tier, pax = 1 }: { tier?: string; pax?: number },
+  ) {
     const tiers = await this.repo.findOpenTiers(eventId);
-    if (!tiers) throw new DomainError('Event not available for booking', 'not_found');
+    if (!tiers)
+      throw new DomainError('Event not available for booking', 'not_found');
     if (tier && !tiers.some((t) => t.id === tier)) {
       throw new DomainError('Invalid tier', 'not_found');
     }
@@ -26,7 +30,12 @@ export class CheckAvailabilityUseCase {
       .filter((t) => !tier || t.id === tier)
       .map((t) => {
         const available = Math.max(0, t.capacity - t.sold - (held[t.id] ?? 0));
-        return { tier: t.id, title: t.title, available, canBook: available >= pax };
+        return {
+          tier: t.id,
+          title: t.title,
+          available,
+          canBook: available >= pax,
+        };
       });
   }
 }
