@@ -1,5 +1,5 @@
 export interface PaymentProps {
-    reference: string;
-    amount: number;
-    currency: string;
+  reference: string;
+  amount: number;
+  currency: string;
 }

@@ -11,7 +11,7 @@ export interface EventFilter {
 }
 
 export interface EventRepository {
-  checkCatalogue(tier:string):Promise<boolean>;
+  checkCatalogue(tier: string): Promise<boolean>;
   findById(id: string, filter?: EventFilter): Promise<TicketedEvent | null>;
   findMany(filter?: EventFilter): Promise<TicketedEvent[]>;
 }

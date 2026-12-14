@@ -11,14 +11,27 @@ import type { SlotsStore } from '../domain/slots';
 export class ConfirmBookingUseCase {
   constructor(
     @Inject(BOOKING_REPOSITORY) private readonly bookingRepo: BookingRepository,
-    @Inject(SLOT_STORE) private readonly slots: SlotsStore
-  ) { }
+    @Inject(SLOT_STORE) private readonly slots: SlotsStore,
+  ) {}
 
-  async execute(eventId: string, key: string, { holdId, ...customer }: Customer & { holdId: string }) {
-    const requestHash = createHash('sha256').update(JSON.stringify([
-      eventId, holdId, customer.fullName, customer.email,
-      customer.phone, customer.address, customer.remarks,
-    ])).digest('hex');
+  async execute(
+    eventId: string,
+    key: string,
+    { holdId, ...customer }: Customer & { holdId: string },
+  ) {
+    const requestHash = createHash('sha256')
+      .update(
+        JSON.stringify([
+          eventId,
+          holdId,
+          customer.fullName,
+          customer.email,
+          customer.phone,
+          customer.address,
+          customer.remarks,
+        ]),
+      )
+      .digest('hex');
 
     if (!(await this.slots.claimIdempotencyKey(key, requestHash))) {
       throw new DomainError('Idempotency key reused with a different request');
@@ -34,20 +47,26 @@ export class ConfirmBookingUseCase {
         bookingId: existing.id,
         currency: existing.currency,
         totalAmount: existing.totalMinor,
-        paymentReference: existing.paymentReference
+        paymentReference: existing.paymentReference,
       };
     }
 
     const hold = await this.slots.findHold(eventId, holdId);
-    if (!hold) throw new DomainError('Hold expired, please start again', 'conflict');
+    if (!hold)
+      throw new DomainError('Hold expired, please start again', 'conflict');
 
-    const booking = await this.bookingRepo.save({ hold, customer, idempotencyKey: key, requestHash });
+    const booking = await this.bookingRepo.save({
+      hold,
+      customer,
+      idempotencyKey: key,
+      requestHash,
+    });
     await this.slots.removeHold(eventId, holdId);
     return {
       bookingId: booking.id,
       currency: booking.currency,
       totalAmount: booking.totalMinor,
-      paymentReference: booking.paymentReference
+      paymentReference: booking.paymentReference,
     };
   }
 }

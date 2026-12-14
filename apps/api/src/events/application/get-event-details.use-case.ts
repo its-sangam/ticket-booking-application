@@ -1,7 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DomainError } from '@/shared/domain/domain-error';
 import { EVENT_REPOSITORY } from '@/events/domain/event.repository';
-import type { EventFilter, EventRepository } from '@/events/domain/event.repository';
+import type {
+  EventFilter,
+  EventRepository,
+} from '@/events/domain/event.repository';
 
 @Injectable()
 export class GetEventDetailsUseCase {

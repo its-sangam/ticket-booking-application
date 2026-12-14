@@ -1,10 +1,10 @@
 import { randomUUID } from 'crypto';
 import { DomainError } from '@/shared/domain/domain-error';
 
-export interface CatalogProps{
-    id: string;
-    abbreviation: string;
-    title: string;
+export interface CatalogProps {
+  id: string;
+  abbreviation: string;
+  title: string;
 }
 
 // export interface TicketPrice {
@@ -27,8 +27,8 @@ export interface CatalogProps{
 
 export interface NewEvent {
   id: string;
-    abbreviation: string;
-    title: string;
+  abbreviation: string;
+  title: string;
 }
 
 // const TRANSITIONS: Record<EventStatus, EventStatus[]> = {
@@ -45,7 +45,7 @@ export class TicketCatalogEvent {
     return new TicketCatalogEvent({
       id: randomUUID(),
       abbreviation: input.abbreviation,
-      title: input.title
+      title: input.title,
     });
   }
 
@@ -55,7 +55,7 @@ export class TicketCatalogEvent {
 
   snapshot(): CatalogProps {
     return {
-      ...this.props
+      ...this.props,
     };
   }
 }

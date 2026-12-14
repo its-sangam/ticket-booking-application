@@ -8,9 +8,7 @@ import { HandlePaymentUseCase } from '../application/handle-payment.use-case';
 @Controller('payments')
 @UseGuards(ThrottlerGuard)
 export class PaymentController {
-  constructor(
-    private readonly handlePaymentUseCase: HandlePaymentUseCase
-  ) { }
+  constructor(private readonly handlePaymentUseCase: HandlePaymentUseCase) {}
 
   @Get(':reference/success')
   success(@Param('reference') reference: string) {
@@ -23,13 +21,16 @@ export class PaymentController {
   }
 
   private async handle(reference: string, success: boolean) {
-    const response = await this.handlePaymentUseCase.execute(reference, success);
+    const response = await this.handlePaymentUseCase.execute(
+      reference,
+      success,
+    );
 
     return {
       settled: response.settled,
       eventId: response.eventId,
       bookingId: response.bookingId,
       status: success ? 'completed' : 'failed',
-    }
+    };
   }
 }

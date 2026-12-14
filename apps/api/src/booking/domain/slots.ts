@@ -1,8 +1,13 @@
 export const SLOT_STORE = Symbol('SLOT_STORE');
 
 export interface Hold {
-  id: string; eventId: string; tier: string; pax: number;
-  unitMinor: number; currency: string; expiresAt: string;
+  id: string;
+  eventId: string;
+  tier: string;
+  pax: number;
+  unitMinor: number;
+  currency: string;
+  expiresAt: string;
 }
 
 export interface SlotsStore {

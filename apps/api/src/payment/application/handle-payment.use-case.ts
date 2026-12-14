@@ -10,17 +10,22 @@ export class HandlePaymentUseCase {
     @Inject(PAYMENT_REPOSITORY) private readonly paymentRepo: PaymentRepository,
   ) {}
 
-  async execute(reference: string,paymentStatus:boolean) {
+  async execute(reference: string, paymentStatus: boolean) {
     const payment = await this.paymentRepo.findByReference(reference);
-    if (!payment)
-      throw new DomainError('Invalid refrence Code', 'not_found');
+    if (!payment) throw new DomainError('Invalid refrence Code', 'not_found');
 
     if (payment.status != PaymentStatus.inprogress)
-      throw new DomainError('Payment already completed or cancelled','invalid')
+      throw new DomainError(
+        'Payment already completed or cancelled',
+        'invalid',
+      );
 
     // Todo: payment provider verification with amount properly
     // Assuming verification is fine and settling the booking
-    const settled = await this.paymentRepo.settle(payment.bookingId, paymentStatus);
+    const settled = await this.paymentRepo.settle(
+      payment.bookingId,
+      paymentStatus,
+    );
     return { ...payment, settled };
   }
 }

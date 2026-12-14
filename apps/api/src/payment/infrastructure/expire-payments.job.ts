@@ -16,10 +16,10 @@ export class ExpirePaymentsJob {
   @Cron(CronExpression.EVERY_10_MINUTES, { waitForCompletion: true })
   async run() {
     const before = new Date(Date.now() - 10 * 60_000);
-    const staleBookings = await this.paymentRepo.findStaleReferences(before)
+    const staleBookings = await this.paymentRepo.findStaleReferences(before);
 
-    for(const reference of staleBookings){
-      await this.paymentRepo.settle(reference,false)
+    for (const reference of staleBookings) {
+      await this.paymentRepo.settle(reference, false);
     }
   }
 }

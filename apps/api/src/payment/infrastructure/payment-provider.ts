@@ -4,22 +4,22 @@ import { PaymentProps } from '../domain/payment';
 
 @Injectable()
 export class PaymentProvider implements PaymentGateway {
-    constructor() { }
+  constructor() {}
 
-    async createPayment(props:PaymentProps): Promise<string> {
-        return this.buildPaymentUrl(props)
-    }
+  async createPayment(props: PaymentProps): Promise<string> {
+    return this.buildPaymentUrl(props);
+  }
 
-    private async buildPaymentUrl(props: PaymentProps): Promise<string> {
-        const paymentId = crypto.randomUUID();
+  private async buildPaymentUrl(props: PaymentProps): Promise<string> {
+    const paymentId = crypto.randomUUID();
 
-        const params = new URLSearchParams({
-            reference: props.reference,
-            amount: props.amount.toString(),
-            currency: props.currency,
-            paymentId,
-        });
+    const params = new URLSearchParams({
+      reference: props.reference,
+      amount: props.amount.toString(),
+      currency: props.currency,
+      paymentId,
+    });
 
-        return `${process.env.PAYMENT_URL}?${params.toString()}`;
-    }
+    return `${process.env.PAYMENT_URL}?${params.toString()}`;
+  }
 }

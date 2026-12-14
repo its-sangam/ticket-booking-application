@@ -8,7 +8,10 @@ import {
 import { GetEventDetailsUseCase } from '@/events/application/get-event-details.use-case';
 import { ListEventsUseCase } from '@/events/application/list-events.use-case';
 import { ListEventsDto, ListPublishedEventsDto } from './event.dto';
-import { EventDetailResponseDto, EventSummaryResponseDto } from './event.response.dto';
+import {
+  EventDetailResponseDto,
+  EventSummaryResponseDto,
+} from './event.response.dto';
 import { EventStatus } from '@/generated/prisma/enums';
 
 @ApiTags('Events')
@@ -22,7 +25,9 @@ export class EventsController {
   @Get()
   @ApiOperation({ summary: 'List events' })
   @ApiOkResponse({ type: EventSummaryResponseDto, isArray: true })
-  async list(@Query() query: ListEventsDto): Promise<EventSummaryResponseDto[]> {
+  async list(
+    @Query() query: ListEventsDto,
+  ): Promise<EventSummaryResponseDto[]> {
     const events = await this.listEvents.execute(query);
     return events.map((e) => EventSummaryResponseDto.from(e));
   }
@@ -33,7 +38,10 @@ export class EventsController {
   async listPublishedEvents(
     @Query() query: ListPublishedEventsDto,
   ): Promise<EventSummaryResponseDto[]> {
-    const events = await this.listEvents.execute({ ...query, status: 'ongoing' });
+    const events = await this.listEvents.execute({
+      ...query,
+      status: 'ongoing',
+    });
     return events.map((e) => EventSummaryResponseDto.from(e));
   }
 
@@ -44,7 +52,9 @@ export class EventsController {
   async getPublishedEventDetails(
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<EventDetailResponseDto> {
-    const event = await this.getEvent.execute(id, { status: EventStatus.ongoing });
+    const event = await this.getEvent.execute(id, {
+      status: EventStatus.ongoing,
+    });
     return EventDetailResponseDto.from(event);
   }
 
@@ -52,7 +62,9 @@ export class EventsController {
   @ApiOperation({ summary: 'Get an event' })
   @ApiOkResponse({ type: EventDetailResponseDto })
   @ApiNotFoundResponse({ description: 'Event not found' })
-  async get(@Param('id', ParseUUIDPipe) id: string): Promise<EventDetailResponseDto> {
+  async get(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<EventDetailResponseDto> {
     return EventDetailResponseDto.from(await this.getEvent.execute(id));
   }
 }

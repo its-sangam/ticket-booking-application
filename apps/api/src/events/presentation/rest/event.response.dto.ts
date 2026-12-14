@@ -79,7 +79,7 @@ export class EventDetailResponseDto extends EventSummaryResponseDto {
         abbreviation: p.abbreviation,
         amount: p.amountMinor / 100,
         capacity: p.capacity || 0,
-        available: p.available || 0 ,
+        available: p.available || 0,
       })),
     };
   }
