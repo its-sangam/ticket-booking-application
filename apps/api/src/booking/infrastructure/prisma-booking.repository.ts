@@ -81,7 +81,8 @@ export class PrismaBookingRepository implements BookingRepository {
             requestHash,
             transactions: {
               create: { provider: 'fake', paymentReference: `PAY-${hold.id}`, amount },
-            }},
+            }
+          },
           include,
         });
         return toRecord(row);
