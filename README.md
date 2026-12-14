@@ -15,6 +15,35 @@
 - TanStack Router
 - TanStack Query
 
+
+## Application Architecture
+
+### Backend Architecture
+
+The backend follows **Domain-Driven Design (DDD)** with a **Feature-First** approach.
+
+- Application features and their related components are organized separately.
+- Shared components and common utilities are maintained in a dedicated `shared` folder.
+- Other components are organized based on their respective features and responsibilities.
+
+This structure helps maintain a clean and organized codebase, making it easier to introduce new features and accommodate future changes.
+
+The application also follows a layered architecture, keeping different responsibilities separated. This provides flexibility when changing individual layers.
+
+For example:
+- If we need to change the database from PostgreSQL to Oracle, the database-related layer can be updated without significantly affecting the business logic.
+- If we need to switch from REST APIs to GraphQL, the API/presentation layer can be modified while keeping the underlying business logic intact.
+
+This separation reduces dependencies between layers and makes the application easier to maintain and extend.
+
+### Frontend Architecture
+
+The frontend follows **Feature-Sliced Design (FSD)**.
+
+FSD helps organize the frontend codebase into well-defined layers and features, keeping related components and functionality properly separated.
+
+This approach improves code organization, maintainability, and scalability, making it easier to introduce new features and manage future changes.
+
 ## Prerequisites
 
 Before running the application, ensure the following tools are installed:
