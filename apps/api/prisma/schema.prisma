@@ -28,6 +28,21 @@ enum Currency {
   GBP
 }
 
+enum BookingStatus {
+  payment_processing
+  booked
+  payment_failed
+  needs_review
+  refunded
+}
+
+enum PaymentStatus{
+  pending
+  inprogress
+  completed
+  failed
+}
+
 model Events {
   id          String      @id @default(uuid())
   code        String      @unique
@@ -39,6 +54,7 @@ model Events {
   status      EventStatus @default(draft)
 
   ticketPricing TicketPricing[]
+  bookings      Booking[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -62,10 +78,13 @@ model TicketCatalogue {
 }
 
 model TicketPricing {
-  id          String  @id @default(uuid())
-  eventId     String
-  catalogueId String
-  amount      Decimal @db.Decimal(10, 2)
+  id           String        @id @default(uuid())
+  eventId      String
+  catalogueId  String
+  amount       Decimal       @db.Decimal(10, 2)
+  capacity     Int           @default(0)
+  sold         Int           @default(0)
+  bookings Booking[]
 
   event     Events          @relation(fields: [eventId], references: [id], onDelete: Cascade)
   catalogue TicketCatalogue @relation(fields: [catalogueId], references: [id], onDelete: Restrict)
@@ -78,3 +97,67 @@ model TicketPricing {
   @@index([catalogueId])
   @@map("ticket_pricing")
 }
+
+model Booking {
+  id              String        @id @default(uuid())
+  eventId         String
+  ticketPricingId String
+  fullName        String
+  email           String
+  phone           String
+  address         String
+  quantity        Int
+  unitPrice       Decimal       @db.Decimal(10, 2)
+  totalAmount     Decimal       @db.Decimal(12, 2)
+  currency        Currency
+  status          BookingStatus @default(payment_processing)
+  idempotencyKey  String        @unique
+  requestHash     String
+  remarks         String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  event         Events             @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  ticketPricing TicketPricing      @relation(fields: [ticketPricingId], references: [id], onDelete: Restrict)
+  transactions  Transaction[]
+  // statusLogs    BookingStatusLog[]
+
+  @@index([status, updatedAt])
+  @@index([email])
+  @@index([phone])
+  @@map("bookings")
+}
+
+model Transaction {
+  id               String        @id @default(uuid())
+  bookingId        String
+  provider         String
+  paymentReference String        @unique
+  providerTxnId    String?       @unique
+  status           PaymentStatus @default(pending)
+  amount           Decimal       @db.Decimal(12, 2)
+  providerResponse Json?
+  startedAt        DateTime      @default(now())
+  completedAt      DateTime?
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@index([status, startedAt])
+  @@map("transactions")
+}
+
+// model BookingStatusLog {
+//   id         String         @id @default(uuid())
+//   bookingId  String
+//   fromStatus BookingStatus?
+//   toStatus   BookingStatus
+//   changedBy  String
+//   reason     String?
+//   createdAt  DateTime       @default(now())
+
+//   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+//   @@index([bookingId])
+//   @@map("booking_status_logs")
+// }

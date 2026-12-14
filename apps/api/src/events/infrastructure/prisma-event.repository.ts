@@ -3,81 +3,65 @@ import { Prisma } from '@/generated/prisma/client';
 import { DomainError } from '@/shared/domain/domain-error';
 import { PrismaService } from '@/shared/infrastructure/database/prisma.service';
 import { EventStatus, TicketedEvent } from '@/events/domain/event';
-import { EventRepository } from '@/events/domain/event.repository';
+import { EventFilter, EventRepository } from '@/events/domain/event.repository';
 
-type Row = Prisma.EventsGetPayload<{ include: { ticketPricing: true } }>;
+type Row = Prisma.EventsGetPayload<{ include: { ticketPricing: { include: { catalogue: { select: { title:true, abbreviation: true } } } } } }>;
 
 @Injectable()
 export class PrismaEventRepository implements EventRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
+  
+  async checkCatalogue(tier: string): Promise<boolean> {
+    const catalog = await this.prisma.ticketCatalogue.findUnique({
+      where: {
+        abbreviation: tier,
+      },
+    });
 
-  async save(event: TicketedEvent): Promise<void> {
-    const { ticketPrices, ...data } = event.snapshot();
-    const rows = ticketPrices.map((p) => ({
-      id: p.id,
-      catalogueId: p.catalogueId,
-      amount: new Prisma.Decimal(p.amountMinor).div(100),
-    }));
-
-    try {
-      await this.prisma.events.upsert({
-        where: { id: data.id },
-        create: { ...data, ticketPricing: { create: rows } },
-        update: {
-          ...data,
-          ticketPricing: {
-            deleteMany: {
-              catalogueId: { notIn: rows.map((r) => r.catalogueId) },
-            },
-            upsert: rows.map((r) => ({
-              where: {
-                eventId_catalogueId: {
-                  eventId: data.id,
-                  catalogueId: r.catalogueId,
-                },
-              },
-              create: r,
-              update: { amount: r.amount },
-            })),
-          },
-        },
-      });
-    } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError) {
-        if (e.code === 'P2002')
-          throw new DomainError(
-            'Event code or price already exists',
-            'conflict',
-          );
-        if (e.code === 'P2003') throw new DomainError('Unknown ticket type');
-      }
-      throw e;
-    }
+    return !!catalog;
   }
 
-  async findById(id: string) {
-    const row = await this.prisma.events.findUnique({
-      where: { id },
-      include: { ticketPricing: true },
+  async findById(id: string, filter?: EventFilter) {
+    const row = await this.prisma.events.findFirst({
+      where: { ...this.toWhere(filter), id },
+      include: { 
+        ticketPricing: {
+          include: { catalogue: { select: { title:true,abbreviation: true } } }
+        } },
     });
     return row ? this.toDomain(row) : null;
   }
 
-  async findMany(status?: EventStatus) {
+  async findMany(filter?: EventFilter) {
     const rows = await this.prisma.events.findMany({
-      where: { status },
-      include: { ticketPricing: true },
+      where: this.toWhere(filter),
+      include: { ticketPricing: { include: { catalogue: { select: { title:true, abbreviation: true } } } } },
       orderBy: { eventDate: 'asc' },
     });
     return rows.map((r) => this.toDomain(r));
   }
 
+
+  private toWhere(filter: EventFilter = {}): Prisma.EventsWhereInput {
+    return {
+      status: filter.status,
+      code: filter.code,
+      venue: filter.venue
+        ? { contains: filter.venue, mode: 'insensitive' }
+        : undefined,
+      eventDate: { gte: filter.dateFrom, lte: filter.dateTo },
+    };
+  }
+
   private toDomain({ ticketPricing, createdAt, updatedAt, ...row }: Row) {
     return TicketedEvent.restore({
       ...row,
-      ticketPrices: ticketPricing.map((p) => ({
+      tickets: ticketPricing.map((p) => ({
         id: p.id,
-        catalogueId: p.catalogueId,
+        title: p.catalogue.title,
+        abbreviation: p.catalogue.abbreviation,
+        capacity: p.capacity,
+        available: p.capacity - p.sold,
         amountMinor: p.amount.mul(100).toNumber(),
       })),
     });

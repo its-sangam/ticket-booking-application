@@ -7,6 +7,15 @@ import { DomainErrorFilter } from '@/shared/presentation/domain-error.filter';
 
 const app = await NestFactory.create(AppModule);
 
+const frontendOrigins = process.env.FRONTEND_URL?.split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.enableCors({
+  origin: frontendOrigins?.length ? frontendOrigins : false,
+  credentials: true,
+});
+
 app.useGlobalPipes(
   new ValidationPipe({
     whitelist: true,

@@ -13,8 +13,11 @@ export type Currency = (typeof CURRENCIES)[number];
 
 export interface TicketPrice {
   id: string;
-  catalogueId: string;
+  title:string;
+  abbreviation: string;
   amountMinor: number;
+  capacity: number;
+  available: number;
 }
 
 export interface EventProps {
@@ -26,7 +29,7 @@ export interface EventProps {
   venue: string;
   currency: Currency;
   status: EventStatus;
-  ticketPrices: TicketPrice[];
+  tickets: TicketPrice[];
 }
 
 export interface NewEvent {
@@ -61,7 +64,7 @@ export class TicketedEvent {
       venue: input.venue ?? 'To be announced',
       currency: input.currency ?? 'USD',
       status: 'draft',
-      ticketPrices: [],
+      tickets: [],
     });
   }
 
@@ -70,23 +73,31 @@ export class TicketedEvent {
   }
 
   setTicketPrices(prices: Omit<TicketPrice, 'id'>[]): void {
+    prices.forEach((p) => {
+      if (p.capacity < 0) {
+        throw new DomainError('Capacity cannot be negative');
+      }
+      if (p.available < 0) {
+        throw new DomainError('Available cannot be negative');
+      }
+    });
     if (this.props.status !== 'draft') {
       throw new DomainError(
         'Prices can only change while in draft',
         'conflict',
       );
     }
-    if (new Set(prices.map((p) => p.catalogueId)).size !== prices.length) {
+    if (new Set(prices.map((p) => p.abbreviation)).size !== prices.length) {
       throw new DomainError('Duplicate ticket type');
     }
     if (prices.some((p) => p.amountMinor < 0)) {
       throw new DomainError('Price cannot be negative');
     }
     // keep existing ids, since bookings may reference them later
-    this.props.ticketPrices = prices.map((p) => ({
+    this.props.tickets = prices.map((p) => ({
       ...p,
       id:
-        this.props.ticketPrices.find((t) => t.catalogueId === p.catalogueId)
+        this.props.tickets.find((t) => t.abbreviation === p.abbreviation)
           ?.id ?? randomUUID(),
     }));
   }
@@ -99,7 +110,7 @@ export class TicketedEvent {
       );
     }
     if (next === 'ongoing') {
-      if (this.props.ticketPrices.length === 0) {
+      if (this.props.tickets.length === 0) {
         throw new DomainError('Add ticket prices before publishing');
       }
       if (this.props.eventDate <= new Date()) {
@@ -112,7 +123,7 @@ export class TicketedEvent {
   snapshot(): EventProps {
     return {
       ...this.props,
-      ticketPrices: this.props.ticketPrices.map((p) => ({ ...p })),
+      tickets: this.props.tickets.map((p) => ({ ...p })),
     };
   }
 }
