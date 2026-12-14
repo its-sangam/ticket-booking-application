@@ -10,43 +10,110 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as EventsIndexRouteImport } from './routes/events/index'
+import { Route as EventsEventIdRouteImport } from './routes/events/$eventId'
+import { Route as PaymentConfirmRouteImport } from './routes/payment/confirm'
+import { Route as PaymentProceedRouteImport } from './routes/payment/proceed'
+import { Route as EventsEventIdIndexRouteImport } from './routes/events/$eventId/index'
+import { Route as EventsEventIdBookingRouteImport } from './routes/events/$eventId/booking'
+import { Route as EventsEventIdCompleteRouteImport } from './routes/events/$eventId/complete'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EventsIndexRoute = EventsIndexRouteImport.update({
-  id: '/events/',
-  path: '/events/',
+const EventsEventIdRoute = EventsEventIdRouteImport.update({
+  id: '/events/$eventId',
+  path: '/events/$eventId',
   getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentConfirmRoute = PaymentConfirmRouteImport.update({
+  id: '/payment/confirm',
+  path: '/payment/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentProceedRoute = PaymentProceedRouteImport.update({
+  id: '/payment/proceed',
+  path: '/payment/proceed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsEventIdIndexRoute = EventsEventIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EventsEventIdRoute,
+} as any)
+const EventsEventIdBookingRoute = EventsEventIdBookingRouteImport.update({
+  id: '/booking',
+  path: '/booking',
+  getParentRoute: () => EventsEventIdRoute,
+} as any)
+const EventsEventIdCompleteRoute = EventsEventIdCompleteRouteImport.update({
+  id: '/complete',
+  path: '/complete',
+  getParentRoute: () => EventsEventIdRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/events/': typeof EventsIndexRoute
+  '/events/$eventId': typeof EventsEventIdRouteWithChildren
+  '/payment/confirm': typeof PaymentConfirmRoute
+  '/payment/proceed': typeof PaymentProceedRoute
+  '/events/$eventId/booking': typeof EventsEventIdBookingRoute
+  '/events/$eventId/complete': typeof EventsEventIdCompleteRoute
+  '/events/$eventId/': typeof EventsEventIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/events': typeof EventsIndexRoute
+  '/payment/confirm': typeof PaymentConfirmRoute
+  '/payment/proceed': typeof PaymentProceedRoute
+  '/events/$eventId/booking': typeof EventsEventIdBookingRoute
+  '/events/$eventId/complete': typeof EventsEventIdCompleteRoute
+  '/events/$eventId': typeof EventsEventIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/events/': typeof EventsIndexRoute
+  '/events/$eventId': typeof EventsEventIdRouteWithChildren
+  '/payment/confirm': typeof PaymentConfirmRoute
+  '/payment/proceed': typeof PaymentProceedRoute
+  '/events/$eventId/booking': typeof EventsEventIdBookingRoute
+  '/events/$eventId/complete': typeof EventsEventIdCompleteRoute
+  '/events/$eventId/': typeof EventsEventIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/events/'
+  fullPaths:
+    | '/'
+    | '/events/$eventId'
+    | '/payment/confirm'
+    | '/payment/proceed'
+    | '/events/$eventId/booking'
+    | '/events/$eventId/complete'
+    | '/events/$eventId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/events'
-  id: '__root__' | '/' | '/events/'
+  to:
+    | '/'
+    | '/payment/confirm'
+    | '/payment/proceed'
+    | '/events/$eventId/booking'
+    | '/events/$eventId/complete'
+    | '/events/$eventId'
+  id:
+    | '__root__'
+    | '/'
+    | '/events/$eventId'
+    | '/payment/confirm'
+    | '/payment/proceed'
+    | '/events/$eventId/booking'
+    | '/events/$eventId/complete'
+    | '/events/$eventId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  EventsIndexRoute: typeof EventsIndexRoute
+  EventsEventIdRoute: typeof EventsEventIdRouteWithChildren
+  PaymentConfirmRoute: typeof PaymentConfirmRoute
+  PaymentProceedRoute: typeof PaymentProceedRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,19 +125,72 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/events/': {
-      id: '/events/'
-      path: '/events'
-      fullPath: '/events/'
-      preLoaderRoute: typeof EventsIndexRouteImport
+    '/events/$eventId': {
+      id: '/events/$eventId'
+      path: '/events/$eventId'
+      fullPath: '/events/$eventId'
+      preLoaderRoute: typeof EventsEventIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/payment/confirm': {
+      id: '/payment/confirm'
+      path: '/payment/confirm'
+      fullPath: '/payment/confirm'
+      preLoaderRoute: typeof PaymentConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payment/proceed': {
+      id: '/payment/proceed'
+      path: '/payment/proceed'
+      fullPath: '/payment/proceed'
+      preLoaderRoute: typeof PaymentProceedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$eventId/': {
+      id: '/events/$eventId/'
+      path: '/'
+      fullPath: '/events/$eventId/'
+      preLoaderRoute: typeof EventsEventIdIndexRouteImport
+      parentRoute: typeof EventsEventIdRoute
+    }
+    '/events/$eventId/booking': {
+      id: '/events/$eventId/booking'
+      path: '/booking'
+      fullPath: '/events/$eventId/booking'
+      preLoaderRoute: typeof EventsEventIdBookingRouteImport
+      parentRoute: typeof EventsEventIdRoute
+    }
+    '/events/$eventId/complete': {
+      id: '/events/$eventId/complete'
+      path: '/complete'
+      fullPath: '/events/$eventId/complete'
+      preLoaderRoute: typeof EventsEventIdCompleteRouteImport
+      parentRoute: typeof EventsEventIdRoute
     }
   }
 }
 
+interface EventsEventIdRouteChildren {
+  EventsEventIdBookingRoute: typeof EventsEventIdBookingRoute
+  EventsEventIdCompleteRoute: typeof EventsEventIdCompleteRoute
+  EventsEventIdIndexRoute: typeof EventsEventIdIndexRoute
+}
+
+const EventsEventIdRouteChildren: EventsEventIdRouteChildren = {
+  EventsEventIdBookingRoute: EventsEventIdBookingRoute,
+  EventsEventIdCompleteRoute: EventsEventIdCompleteRoute,
+  EventsEventIdIndexRoute: EventsEventIdIndexRoute,
+}
+
+const EventsEventIdRouteWithChildren = EventsEventIdRoute._addFileChildren(
+  EventsEventIdRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  EventsIndexRoute: EventsIndexRoute,
+  EventsEventIdRoute: EventsEventIdRouteWithChildren,
+  PaymentConfirmRoute: PaymentConfirmRoute,
+  PaymentProceedRoute: PaymentProceedRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

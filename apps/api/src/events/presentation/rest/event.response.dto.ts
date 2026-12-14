@@ -6,11 +6,20 @@ export class TicketPriceResponseDto {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
-  @ApiProperty({ format: 'uuid' })
-  catalogueId: string;
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty()
+  abbreviation: string;
 
   @ApiProperty({ example: 1500 })
   amount: number;
+
+  @ApiProperty({ example: 100 })
+  capacity: number;
+
+  @ApiProperty({ example: 50 })
+  available: number;
 }
 
 export class EventSummaryResponseDto {
@@ -39,7 +48,7 @@ export class EventSummaryResponseDto {
   startingPrice: number | null;
 
   static from(event: EventProps): EventSummaryResponseDto {
-    const amounts = event.ticketPrices.map((p) => p.amountMinor);
+    const amounts = event.tickets.map((p) => p.amountMinor);
     return {
       id: event.id,
       code: event.code,
@@ -64,10 +73,13 @@ export class EventDetailResponseDto extends EventSummaryResponseDto {
     return {
       ...EventSummaryResponseDto.from(event),
       description: event.description,
-      ticketPrices: event.ticketPrices.map((p) => ({
+      ticketPrices: event.tickets.map((p) => ({
         id: p.id,
-        catalogueId: p.catalogueId,
+        title: p.title,
+        abbreviation: p.abbreviation,
         amount: p.amountMinor / 100,
+        capacity: p.capacity || 0,
+        available: p.available || 0 ,
       })),
     };
   }

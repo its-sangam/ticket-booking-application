@@ -5,7 +5,7 @@ import { PrismaService } from '@/shared/infrastructure/database/prisma.service';
 import { EventStatus, TicketedEvent } from '@/events/domain/event';
 import { EventFilter, EventRepository } from '@/events/domain/event.repository';
 
-type Row = Prisma.EventsGetPayload<{ include: { ticketPricing: true } }>;
+type Row = Prisma.EventsGetPayload<{ include: { ticketPricing: { include: { catalogue: { select: { title:true, abbreviation: true } } } } } }>;
 
 @Injectable()
 export class PrismaEventRepository implements EventRepository {
@@ -24,7 +24,10 @@ export class PrismaEventRepository implements EventRepository {
   async findById(id: string, filter?: EventFilter) {
     const row = await this.prisma.events.findFirst({
       where: { ...this.toWhere(filter), id },
-      include: { ticketPricing: true },
+      include: { 
+        ticketPricing: {
+          include: { catalogue: { select: { title:true,abbreviation: true } } }
+        } },
     });
     return row ? this.toDomain(row) : null;
   }
@@ -32,7 +35,7 @@ export class PrismaEventRepository implements EventRepository {
   async findMany(filter?: EventFilter) {
     const rows = await this.prisma.events.findMany({
       where: this.toWhere(filter),
-      include: { ticketPricing: true },
+      include: { ticketPricing: { include: { catalogue: { select: { title:true, abbreviation: true } } } } },
       orderBy: { eventDate: 'asc' },
     });
     return rows.map((r) => this.toDomain(r));
@@ -53,9 +56,12 @@ export class PrismaEventRepository implements EventRepository {
   private toDomain({ ticketPricing, createdAt, updatedAt, ...row }: Row) {
     return TicketedEvent.restore({
       ...row,
-      ticketPrices: ticketPricing.map((p) => ({
+      tickets: ticketPricing.map((p) => ({
         id: p.id,
-        catalogueId: p.catalogueId,
+        title: p.catalogue.title,
+        abbreviation: p.catalogue.abbreviation,
+        capacity: p.capacity,
+        available: p.capacity - p.sold,
         amountMinor: p.amount.mul(100).toNumber(),
       })),
     });

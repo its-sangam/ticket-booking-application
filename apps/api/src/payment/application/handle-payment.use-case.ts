@@ -17,9 +17,10 @@ export class HandlePaymentUseCase {
 
     if (payment.status != PaymentStatus.inprogress)
       throw new DomainError('Payment already completed or cancelled','invalid')
-    
+
     // Todo: payment provider verification with amount properly
-    // Assuming verification is fine and settling the booking 
-    return this.paymentRepo.settle(payment.bookingId, paymentStatus);
+    // Assuming verification is fine and settling the booking
+    const settled = await this.paymentRepo.settle(payment.bookingId, paymentStatus);
+    return { ...payment, settled };
   }
 }

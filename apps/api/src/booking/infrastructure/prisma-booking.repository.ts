@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EventStatus, Prisma } from '@/generated/prisma/client';
+import { BookingStatus, EventStatus, PaymentStatus, Prisma } from '@/generated/prisma/client';
 import { DomainError } from '@/shared/domain/domain-error';
 import { PrismaService } from '@/shared/infrastructure/database/prisma.service';
 import type { BookingRecord } from '../domain/booking';
@@ -74,13 +74,14 @@ export class PrismaBookingRepository implements BookingRepository {
             eventId: hold.eventId,
             ticketPricingId: hold.tier,
             quantity: hold.pax,
+            status: BookingStatus.payment_processing,
             unitPrice: new Prisma.Decimal(hold.unitMinor).div(100),
             totalAmount: amount,
             currency: event.currency,
             idempotencyKey,
             requestHash,
             transactions: {
-              create: { provider: 'fake', paymentReference: `PAY-${hold.id}`, amount },
+              create: { provider: 'fake', status: PaymentStatus.inprogress, paymentReference: `PAY-${hold.id}`, amount },
             }
           },
           include,

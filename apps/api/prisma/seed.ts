@@ -1,7 +1,7 @@
 import "dotenv/config";
 
 import { PrismaPg } from "@prisma/adapter-pg";
-import { Currency, PrismaClient } from "../src/generated/prisma/client.js";
+import { Currency, EventStatus, PrismaClient } from "../src/generated/prisma/client.js";
 
 const adapter = new PrismaPg({
     connectionString: process.env.DIRECT_DATABASE_URL!,
@@ -88,19 +88,26 @@ async function main() {
         eventDate,
         venue: "To be announced",
         currency: Currency.USD,
+        status: EventStatus.ongoing
     };
     const pricing = [
         {
             abbreviation: "VIP",
             amount: "100.00",
+            capacity: 100,
+            sold: 0,
         },
         {
             abbreviation: "FR",
             amount: "50.00",
+            capacity: 100,
+            sold: 0,
         },
         {
             abbreviation: "GA",
             amount: "10.00",
+            capacity: 100,
+            sold: 0,
         },
     ];
     const event = await prisma.$transaction(async (tx) => {
@@ -131,11 +138,15 @@ async function main() {
                 },
                 update: {
                     amount: item.amount,
+                    capacity: item.capacity,
+                    sold: item.sold,
                 },
                 create: {
                     eventId: event.id,
                     catalogueId: catalogue.id,
                     amount: item.amount,
+                    capacity: item.capacity,
+                    sold: item.sold,
                 },
             });
         }

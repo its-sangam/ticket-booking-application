@@ -1,7 +1,10 @@
-import { events } from "@/features/customer/events/data/event"
-import { EventCard } from "@/features/customer/events/components/EventCard"
+import { useQuery } from '@tanstack/react-query'
+import { EventCard } from '@/features/events/components/EventCard'
+import { eventsQuery } from '@/features/events/api/api'
 
 export function HomePage() {
+  const { data: events, isPending, isError } = useQuery(eventsQuery)
+
   return (
     <section className="space-y-8">
       <div className="space-y-2">
@@ -14,11 +17,16 @@ export function HomePage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
-        {events.map((event) => (
-          <EventCard key={event.id} event={event} />
-        ))}
-      </div>
+      {isPending && <p className="text-muted-foreground">Loading events...</p>}
+      {isError && <p className="text-destructive">Unable to load events.</p>}
+
+      {events && (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+          {events.map((event) => (
+            <EventCard key={event.id} event={event} />
+          ))}
+        </div>
+      )}
     </section>
   )
 }

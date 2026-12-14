@@ -14,7 +14,8 @@ export class PrismaPaymentRepository implements PaymentRepository {
     });
     return t && {
       bookingId: t.bookingId,
-      status: t.booking.status,
+      eventId: t.booking.eventId,
+      status: t.status,
       amountMinor: t.amount.mul(100).toNumber(),
       startedAt: t.startedAt,
     };

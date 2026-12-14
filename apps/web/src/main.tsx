@@ -1,8 +1,8 @@
-import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import './index.css'
 import { routeTree } from './routeTree.gen'
+import { QueryProvider } from '@/providers/query-provider'
 
 const router = createRouter({
   routeTree,
@@ -15,7 +15,7 @@ declare module '@tanstack/react-router' {
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
+  <QueryProvider>
     <RouterProvider router={router} />
-  </React.StrictMode>,
+  </QueryProvider>,
 )
